@@ -144,10 +144,13 @@
             Approve / Reject Unpaid Leave
             <div class="btn-hint">Upperboard decision panel</div>
         </asp:LinkButton>
+        <a class="nav-btn" href="special_accept_reject_annual_leave.aspx">
+            Approve / Reject Annual Leave
+            <span class="btn-hint">Upperboard decision panel</span>
+        </a>
         <asp:LinkButton ID="btnAcademicp1" CssClass="nav-btn" runat="server" OnClick="btnAcademicp1_Click">
-    Academic Part 1
-
-</asp:LinkButton>
+            My Records and Annual Leave
+        </asp:LinkButton>
 
     </div>
 

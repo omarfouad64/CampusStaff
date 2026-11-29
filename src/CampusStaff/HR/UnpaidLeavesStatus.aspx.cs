@@ -15,12 +15,11 @@ namespace Milestone3.HR
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!(Session["UserID"] is int))
+                Response.Redirect("HRlogin.aspx");
+
             if (!IsPostBack)
-            {
-                ProcessingStatus.Text = "No pending unpaid leave requests.";
-                ProcessingStatus.ForeColor = Color.Orange;
-                ProcessingStatus.Font.Bold = true;
-            }
+                BindPendingLeaves();
 
         }
         private void BindPendingLeaves()
@@ -44,10 +43,11 @@ namespace Milestone3.HR
                         'Unpaid' AS leave_type
                     FROM Leave L
                     INNER JOIN Employee_Approve_Leave EAL ON L.request_ID = EAL.leave_ID
-                    INNER JOIN Employee E ON E.employee_id = L.emp_ID // Assume L.emp_ID is the employee requesting the leave
                     INNER JOIN Unpaid_Leave UL on L.request_ID = UL.request_ID
+                    INNER JOIN Employee E ON E.employee_id = UL.emp_ID
                     WHERE L.final_approval_status = 'Pending'
-                      AND EAL.Emp1_ID = @HR_ID // Filter by logged-in HR employee's ID
+                      AND EAL.status = 'Pending'
+                      AND EAL.Emp1_ID = @HR_ID;
                 ";
 
                 SqlCommand cd = new SqlCommand(find, conn);
@@ -81,7 +81,7 @@ namespace Milestone3.HR
                 int requestID = Convert.ToInt32(e.CommandArgument);
                 int HRID = (int)Session["UserID"];
 
-                String cStr = ConfigurationManager.ConnectionStrings["HR_System_Connection"].ConnectionString;
+                string cStr = ConfigurationManager.ConnectionStrings["DBCS"].ConnectionString;
 
                 using (SqlConnection conn = new SqlConnection(cStr))
                 {
@@ -90,8 +90,8 @@ namespace Milestone3.HR
                     cd.CommandType = CommandType.StoredProcedure;
 
 
-                    cd.Parameters.AddWithValue("@req_id", requestID);
-                    cd.Parameters.AddWithValue("@hr_emp_ID", HRID);
+                    cd.Parameters.Add("@request_ID", SqlDbType.Int).Value = requestID;
+                    cd.Parameters.Add("@HR_ID", SqlDbType.Int).Value = HRID;
 
                     try
                     {

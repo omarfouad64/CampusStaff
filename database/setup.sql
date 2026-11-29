@@ -447,6 +447,9 @@ to_date date
 );
 GO
 
+EXEC dbo.Create_Holiday;
+GO
+
 
 CREATE OR ALTER PROCEDURE Add_Holiday
     @holiday_name VARCHAR(50),
@@ -457,7 +460,7 @@ BEGIN
     -- Added Basic Input validation
     IF @holiday_name IS NULL OR @holiday_name= '' OR @from_date IS NULL OR @to_date IS NULL OR @from_date > @to_date
     BEGIN
-        PRINT 'holiday_data must not be NULL or empty and the date_range entered must be correct.'
+        THROW 50001, 'Enter a holiday name and a valid date range.', 1;
     END
 	IF EXISTS (
             SELECT 1 FROM Holiday h
@@ -465,7 +468,7 @@ BEGIN
               AND NOT (h.to_date < @from_date OR h.from_date > @to_date)
         )
         BEGIN
-		PRINT 'Holiday date range overlaps an existing holiday for the same name.'
+		THROW 50002, 'Holiday date range overlaps an existing holiday for the same name.', 1;
 		END
 	ELSE
 	BEGIN

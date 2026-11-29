@@ -12,17 +12,23 @@ namespace WebApplication2
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!(Session["user_id"] is int))
+                Response.Redirect("AcademicLogin.aspx");
         }
 
-        private void BindGrid(string query, GridView grid)
+        private void BindGrid(string query, GridView grid, params SqlParameter[] filters)
         {
             using (SqlConnection conn = new SqlConnection(connStr))
+            using (SqlCommand cmd = new SqlCommand(query, conn))
             {
-                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.Add("@employee_ID", SqlDbType.Int).Value = (int)Session["user_id"];
+                cmd.Parameters.AddRange(filters);
                 conn.Open();
-                SqlDataReader rdr = cmd.ExecuteReader();
-                grid.DataSource = rdr;
-                grid.DataBind();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    grid.DataSource = reader;
+                    grid.DataBind();
+                }
             }
         }
 
@@ -51,32 +57,44 @@ namespace WebApplication2
 
         protected void btnViewPerf_Click(object sender, EventArgs e)
         {
-            string q = $"SELECT * FROM dbo.MyPerformance({Session["user_id"]}, '{txtPerfSem.Text}')";
-            BindGrid(q, gridPerf);
+            string semester = txtPerfSem.Text.Trim();
+            if (semester.Length != 3)
+            {
+                lblMsg.Text = "Enter a three-character semester such as W25.";
+                lblMsg.ForeColor = System.Drawing.Color.Red;
+                return;
+            }
+            lblMsg.Text = string.Empty;
+            BindGrid("SELECT * FROM dbo.MyPerformance(@employee_ID, @semester)", gridPerf,
+                new SqlParameter("@semester", SqlDbType.Char, 3) { Value = semester });
         }
 
         protected void btnViewAtt_Click(object sender, EventArgs e)
         {
-            string q = $"SELECT * FROM dbo.MyAttendance({Session["user_id"]})";
-            BindGrid(q, gridAtt);
+            BindGrid("SELECT * FROM dbo.MyAttendance(@employee_ID)", gridAtt);
         }
 
         protected void btnViewPay_Click(object sender, EventArgs e)
         {
-            string q = $"SELECT * FROM dbo.Last_month_payroll({Session["user_id"]})";
-            BindGrid(q, gridFinance);
+            BindGrid("SELECT * FROM dbo.Last_month_payroll(@employee_ID)", gridFinance);
         }
 
         protected void btnViewDed_Click(object sender, EventArgs e)
         {
-            string q = $"SELECT * FROM dbo.Deductions_Attendance({Session["user_id"]}, {txtDedMonth.Text})";
-            BindGrid(q, gridFinance);
+            if (!int.TryParse(txtDedMonth.Text, out int month) || month < 1 || month > 12)
+            {
+                lblMsg.Text = "Enter a month from 1 to 12.";
+                lblMsg.ForeColor = System.Drawing.Color.Red;
+                return;
+            }
+            lblMsg.Text = string.Empty;
+            BindGrid("SELECT * FROM dbo.Deductions_Attendance(@employee_ID, @month)", gridFinance,
+                new SqlParameter("@month", SqlDbType.Int) { Value = month });
         }
 
         protected void btnLeaveStatus_Click(object sender, EventArgs e)
         {
-            string q = $"SELECT * FROM dbo.Status_leaves({Session["user_id"]})";
-            BindGrid(q, gridLeaveStatus);
+            BindGrid("SELECT * FROM dbo.Status_leaves(@employee_ID)", gridLeaveStatus);
         }
 
         protected void btnSubAnnual_Click(object sender, EventArgs e)
