@@ -1,23 +1,43 @@
 # CampusStaff
 
-CampusStaff is a university HR portal with separate workspaces for administrators, academic employees, and HR staff. The application connects ASP.NET Web Forms to a SQL Server database for attendance, leave, employee records, performance, deductions, and payroll history. It is the final milestone of the German University in Cairo’s Winter 2025 CSEN 501 Databases I project.
+CampusStaff is a university HR portal with separate workspaces for administrators, academic employees, and HR staff. The application connects ASP.NET Web Forms to a SQL Server database for attendance, leave, employee records, performance, deductions, and payroll history. It is the final milestone of the German University in Cairo’s Winter 2025 CSEN501 Data Base I course.
 
 ## Run locally
 
-Use 64-bit Windows with Visual Studio 2022 or newer, the **ASP.NET and web development** workload, IIS Express, and the **.NET Framework 4.8 Developer Pack**. Install SQL Server Express LocalDB or use a development SQL Server instance with Windows authentication. The examples below use LocalDB and the ODBC version of `sqlcmd`. You can also run the SQL files from SQL Server Management Studio.
+### 1. Install the prerequisites
 
-From the repository root, initialize a fresh development database and load the optional synthetic records.
+On 64-bit Windows, open **Visual Studio Installer** and select **Modify** for Visual Studio 2022 or newer. Select the **ASP.NET and web development** workload. In **Individual components**, verify that **IIS Express** and the **.NET Framework 4.8 targeting pack** are selected. [Visual Studio installation guide](https://learn.microsoft.com/en-us/visualstudio/debugger/how-to-enable-debugging-for-aspnet-applications)
 
-```powershell
-sqlcmd -S '(localdb)\MSSQLLocalDB' -E -b -i database/setup.sql
-sqlcmd -S '(localdb)\MSSQLLocalDB' -E -b -i database/demo.sql
-```
+For the database, install **SQL Server Express LocalDB**, which is available through Visual Studio Installer, and **SQL Server Management Studio (SSMS)** to run the setup scripts. If you already have a development SQL Server instance with Windows authentication, you can use it in place of LocalDB. [Install LocalDB](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-express-localdb) · [Install SSMS](https://learn.microsoft.com/en-us/ssms/install/install)
 
-Run the second command only after setup succeeds. The first script creates `University_HR_ManagementSystem_Team_57`. Use it once per instance. If you use a different server, connect `sqlcmd` to that instance and change the server in the `DBCS` connection string. [Web.config](src/CampusStaff/Web.config) · [Database setup and checks](docs/database.md)
+### 2. Restore packages and build
 
-Open [CampusStaff.sln](CampusStaff.sln) in Visual Studio, restore NuGet packages, and run the **IIS Express** profile. The root URL opens the role picker at `Home.aspx`. Use a local instance with synthetic data because authentication and authorization are classroom implementations.
+Open [CampusStaff.sln](CampusStaff.sln) in Visual Studio. In **Solution Explorer**, right-click the solution and select **Restore NuGet Packages**. Then choose **Build → Build Solution**. Resolve any errors before starting IIS Express. [Restore troubleshooting](#if-visual-studio-reports-a-restore-error)
+
+### 3. Create the database
+
+1. In SSMS, connect to `(localdb)\MSSQLLocalDB` using **Windows Authentication**. Use your own server name here if you are using another SQL Server instance.
+2. With `master` selected, open and execute [database/setup.sql](database/setup.sql). It creates `University_HR_ManagementSystem_Team_57`. Run setup once per instance.
+3. After setup succeeds, execute [database/demo.sql](database/demo.sql) on the same instance if you want the sample sign-ins. It prints the academic and HR employee IDs.
+
+The app uses LocalDB by default. If you used another server, update the `Server` value in the `DBCS` connection string. [Web.config](src/CampusStaff/Web.config) · [Command-line setup and database checks](docs/database.md)
+
+### 4. Start the portal
+
+In Visual Studio, select **IIS Express** as the run profile and press **F5**. The browser opens the role picker. Use the [sample sign-ins](#try-the-demo) if you loaded the demo. Run the app locally with synthetic data because it uses classroom authentication and authorization.
 
 ![CampusStaff landing page with HR, administrator, and academic sign-in options](docs/screenshots/portal.png)
+
+### If Visual Studio reports a restore error
+
+Open **View → Output** and check the detailed message under **Package Manager** or **Build**. You can also run a restore by itself from **Developer PowerShell for Visual Studio**, with the terminal in the repository root.
+
+```powershell
+msbuild CampusStaff.sln -t:Restore -p:RestorePackagesConfig=true
+```
+
+- If the error mentions the NuGet service index or a connection failure, check that `https://api.nuget.org/v3/index.json` is enabled under **Tools → NuGet Package Manager → Package Manager Settings → Package Sources** and reachable on your network. [NuGet restore troubleshooting](https://learn.microsoft.com/en-us/nuget/quickstart/restore)
+- If restore succeeds and the build reports `MSB3644`, install the **.NET Framework 4.8 targeting pack** and reopen the solution. [Microsoft guidance for MSB3644](https://learn.microsoft.com/en-us/visualstudio/msbuild/errors/msb3644)
 
 ## Try the demo
 

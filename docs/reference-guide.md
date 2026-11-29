@@ -1,6 +1,6 @@
 # Reading the CampusStaff references
 
-The German University in Cairo’s Winter 2025 Databases I project developed a university HR system in three milestones. Milestone 1 modeled the domain, Milestone 2 specified SQL objects and business rules, and Milestone 3 connected them to a web interface. The runnable repository follows the actual Milestone 3 submission. Some implemented queries and screens differ from the assignment. [Local sources and fingerprints](reference-cache/README.md)
+The German University in Cairo’s Winter 2025 CSEN501 Data Base I project developed a university HR system in three milestones. Milestone 1 modeled the domain, Milestone 2 specified SQL objects and business rules, and Milestone 3 connected them to a web interface. The runnable repository follows the actual Milestone 3 submission. Some implemented queries and screens differ from the assignment. [Local sources and fingerprints](reference-cache/README.md)
 
 ## From a course requirement to code
 
