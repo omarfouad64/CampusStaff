@@ -11,6 +11,15 @@ CampusStaff uses SQL Server through `System.Data.SqlClient` and the `DBCS` conne
 
 The setup script installs both the schema and the stored database objects. It contains course cleanup procedures that can delete data or drop objects. For a clean rerun, use a separate disposable instance or explicitly remove a verified disposable database before restarting setup. [Setup script](../database/setup.sql) · [Demo seed](../database/demo.sql)
 
+### Set up from the command line
+
+If you have the ODBC version of `sqlcmd`, run these commands from the repository root. Run the optional demo command after setup succeeds. [Microsoft sqlcmd documentation](https://learn.microsoft.com/en-us/sql/tools/sqlcmd/sqlcmd-utility)
+
+```powershell
+sqlcmd -S '(localdb)\MSSQLLocalDB' -E -b -d master -i database/setup.sql
+sqlcmd -S '(localdb)\MSSQLLocalDB' -E -b -i database/demo.sql
+```
+
 ## How the data fits together
 
 | Area | Tables and contracts |
