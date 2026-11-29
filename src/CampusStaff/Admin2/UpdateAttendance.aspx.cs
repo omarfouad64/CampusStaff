@@ -1,11 +1,8 @@
 using System;
-using System.Collections.Generic;
+using System.Data;
 using System.Data.SqlClient;
-using System.Linq;
-using System.Web;
+using System.Globalization;
 using System.Web.Configuration;
-using System.Web.UI;
-using System.Web.UI.WebControls;
 
 namespace WebApplication1
 {
@@ -20,18 +17,19 @@ namespace WebApplication1
         {
             try
             {
-                int employeeId = int.Parse(empIdBox.Text.Trim());
-                string checkInText = checkInBox.Text.Trim();
-                string checkOutText = checkOutBox.Text.Trim();
+                if (!int.TryParse(empIdBox.Text, out int employeeId) || employeeId < 1)
+                    throw new FormatException("Enter a positive employee ID.");
 
-                string connStr = WebConfigurationManager.ConnectionStrings["DBCS"] .ToString();
+                object checkIn = ReadTime(checkInBox.Text);
+                object checkOut = ReadTime(checkOutBox.Text);
+                string connStr = WebConfigurationManager.ConnectionStrings["DBCS"].ConnectionString;
                 using (SqlConnection conn = new SqlConnection(connStr))
+                using (SqlCommand cmd = new SqlCommand("Update_Attendance", conn))
                 {
-                    SqlCommand cmd = new SqlCommand("Update_Attendance", conn);
-                    cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@Employee_id", employeeId);
-                    cmd.Parameters.AddWithValue("@check_in", checkInText);
-                    cmd.Parameters.AddWithValue("@check_out", checkOutText);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add("@Employee_id", SqlDbType.Int).Value = employeeId;
+                    cmd.Parameters.Add("@check_in_time", SqlDbType.Time).Value = checkIn;
+                    cmd.Parameters.Add("@check_out_time", SqlDbType.Time).Value = checkOut;
                     conn.Open();
                     cmd.ExecuteNonQuery();
                 }
@@ -44,6 +42,18 @@ namespace WebApplication1
                 feedbackLabel.Text = "Error while updating attendance: " + ex.Message;
                 feedbackLabel.ForeColor = System.Drawing.Color.Red;
             }
+        }
+
+        private static object ReadTime(string input)
+        {
+            string value = input.Trim();
+            if (value.Length == 0)
+                return DBNull.Value;
+
+            if (TimeSpan.TryParseExact(value, @"h\:mm", CultureInfo.InvariantCulture, out TimeSpan time))
+                return time;
+
+            throw new FormatException("Enter times as HH:MM or leave the field empty.");
         }
     }
 }
