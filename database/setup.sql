@@ -514,25 +514,14 @@ BEGIN
     ELSE
         SET @status = 'Attended';
 
-    -- Ensure the attendance record for today exists
-	IF NOT EXISTS (
-		SELECT 1
-		FROM Attendance
-		WHERE emp_ID = @Employee_id
-		  AND [date] = @today
-	)
-	BEGIN
-		PRINT 'No attendance record found for this employee today.'
-	END
-	ELSE
-	BEGIN
-		UPDATE Attendance
-		SET check_in_time  = @check_in_time,
-			check_out_time = @check_out_time,
-			status         = @status
-		WHERE emp_ID = @Employee_id
-		  AND [date] = @today;
-	END
+    UPDATE dbo.Attendance
+    SET check_in_time = @check_in_time,
+        check_out_time = @check_out_time,
+        status = @status
+    WHERE emp_ID = @Employee_id AND [date] = @today;
+
+    IF @@ROWCOUNT = 0
+        THROW 50003, 'No attendance record found for this employee today. Initialize attendance first.', 1;
 END;
 GO
 ----------- 2.3 h -------------
