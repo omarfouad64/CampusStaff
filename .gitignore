@@ -1,0 +1,17 @@
+# Local course archive and generated reference material
+/ref/
+/docs/reference-cache/*
+!/docs/reference-cache/README.md
+
+# Visual Studio, MSBuild, and NuGet outputs
+.vs/
+bin/
+obj/
+/packages/
+*.user
+*.suo
+*.mdf
+*.ldf
+
+# Local verification tools
+/.verify/
