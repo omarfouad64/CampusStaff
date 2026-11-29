@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Linq;
@@ -23,7 +23,7 @@ namespace WebApplication1
                 string connStr = WebConfigurationManager.ConnectionStrings["DBCS"].ToString();
                 using (SqlConnection conn = new SqlConnection(connStr))
                 {
-                    SqlCommand cmd = new SqlCommand("Intitiate_Attendance", conn);
+                    SqlCommand cmd = new SqlCommand("Initiate_Attendance", conn);
                     cmd.CommandType = System.Data.CommandType.StoredProcedure;
 
                     conn.Open();

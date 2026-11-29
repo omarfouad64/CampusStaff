@@ -110,7 +110,7 @@
             CssClass="login-btn"
             OnClick="login" />
 
-        <asp:Label ID="Error" runat="server" CssClass="error-label"></asp:Label>
+        <asp:Label ID="LoginError" runat="server" CssClass="error-label"></asp:Label>
 
     </form>
 

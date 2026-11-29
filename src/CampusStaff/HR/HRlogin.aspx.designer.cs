@@ -51,12 +51,12 @@ namespace Milestone3.HR
         protected global::System.Web.UI.WebControls.Button btnLogin;
 
         /// <summary>
-        /// Error control.
+        /// LoginError control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label Error;
+        protected global::System.Web.UI.WebControls.Label LoginError;
     }
 }

@@ -12,11 +12,11 @@ namespace Milestone3.HR
 
         protected void login(object sender, EventArgs e)
         {
-            Error.Text = "";
+            LoginError.Text = "";
 
             if (!int.TryParse(HRID.Text.Trim(), out int employeeID))
             {
-                Error.Text = "Enter a valid ID";
+                LoginError.Text = "Enter a valid ID";
                 return;
             }
 
@@ -46,7 +46,7 @@ namespace Milestone3.HR
                     }
                     else
                     {
-                        Error.Text = "Wrong HR ID or Password!";
+                        LoginError.Text = "Wrong HR ID or Password!";
                     }
                 }
             }

@@ -21,7 +21,7 @@ namespace Milestone3.HR
                 return;
             }
 
-            if (!int.TryParse(TYear.Text, out int year))
+            if (!int.TryParse(TYear.Text, out int year) || year < 1 || year > 9999)
             {
                 StatusLabel.Text = "Invalid Year";
                 StatusLabel.ForeColor = Color.Red;
@@ -29,8 +29,8 @@ namespace Milestone3.HR
             }
 
 
-            StatusLabel.Text = $"SUCCESS: Monthly Payroll Generated for {GetMonthName(month)} {year}";
-            StatusLabel.ForeColor = Color.LimeGreen;
+            StatusLabel.Text = $"Payroll generation for {GetMonthName(month)} {year} is unavailable in this demo.";
+            StatusLabel.ForeColor = Color.Orange;
             StatusLabel.Font.Bold = true;
             StatusLabel.Font.Size = FontUnit.Large;
 

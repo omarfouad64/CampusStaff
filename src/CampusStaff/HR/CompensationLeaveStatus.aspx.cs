@@ -12,12 +12,11 @@ namespace Milestone3.HR
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!(Session["UserID"] is int))
+                Response.Redirect("HRlogin.aspx");
+
             if (!IsPostBack)
-            {
-                ProcessingStatus.Text = "No pending annual/accidental leave requests.";
-                ProcessingStatus.ForeColor = Color.Orange;
-                ProcessingStatus.Font.Bold = true;
-            }
+                BindPendingLeaves();
         }
 
         private void BindPendingLeaves()
@@ -38,9 +37,10 @@ namespace Milestone3.HR
                         'Compensation' AS leave_type
                     FROM Leave L
                     INNER JOIN Employee_Approve_Leave EAL ON L.request_ID = EAL.leave_ID
-                    INNER JOIN Employee E ON E.employee_id = L.emp_ID
                     INNER JOIN Compensation_Leave CL ON L.request_ID = CL.request_ID
+                    INNER JOIN Employee E ON E.employee_id = CL.emp_ID
                     WHERE L.final_approval_status = 'Pending'
+                      AND EAL.status = 'Pending'
                       AND EAL.Emp1_ID = @HR_ID;
                 ";
 
@@ -86,8 +86,8 @@ namespace Milestone3.HR
                     SqlCommand cmd = new SqlCommand("HR_approval_comp", conn);
                     cmd.CommandType = System.Data.CommandType.StoredProcedure;
 
-                    cmd.Parameters.AddWithValue("@req_id", requestID);
-                    cmd.Parameters.AddWithValue("@hr_emp_ID", HRID);
+                    cmd.Parameters.Add("@request_ID", SqlDbType.Int).Value = requestID;
+                    cmd.Parameters.Add("@HR_ID", SqlDbType.Int).Value = HRID;
 
                     try
                     {
